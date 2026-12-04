@@ -241,7 +241,7 @@ to it.&quot;</p>
 <li><strong>Correlation pruning</strong> — 334 feature pairs had |r| &gt; 0.95; kept 36 of 115 to avoid redundant collinear inputs</li>
 <li><strong>Class weighting</strong> — 92% of training rows are malicious; accuracy would reward guessing the majority class</li>
 </ul>
-<h3>Slide 6 — Four methods, two assumptions (1:00)</h3>
+<h3>Slide 6 — Fourteen models, two assumptions (1:00)</h3>
 <table>
 <thead>
 <tr>
@@ -252,19 +252,39 @@ to it.&quot;</p>
 </thead>
 <tbody>
 <tr>
-  <td>Logistic Regression</td>
+  <td>Logistic Regression · Linear SVM · SGD Classifier</td>
   <td>Supervised, linear</td>
-  <td>Interpretable baseline</td>
+  <td>Interpretable baseline family — coefficients say <em>which</em> behaviours push a flow to malicious</td>
 </tr>
 <tr>
-  <td>Random Forest</td>
+  <td>Gaussian · Bernoulli Naive Bayes</td>
+  <td>Supervised, generative</td>
+  <td>One-pass baselines built on a deliberately wrong independence assumption</td>
+</tr>
+<tr>
+  <td>Decision Tree</td>
+  <td>Supervised, single tree</td>
+  <td>A verdict an analyst can read as threshold rules</td>
+</tr>
+<tr>
+  <td>Random Forest · Extra Trees</td>
   <td>Supervised, ensemble</td>
   <td>Non-linear interactions + importance</td>
 </tr>
 <tr>
-  <td>XGBoost</td>
+  <td>k-Nearest Neighbors</td>
+  <td>Supervised, instance-based</td>
+  <td>No training phase — "is this flow like known traffic?"</td>
+</tr>
+<tr>
+  <td>AdaBoost · XGBoost · HistGradient Boosting</td>
   <td>Supervised, boosting</td>
   <td>Best tabular performance + SHAP</td>
+</tr>
+<tr>
+  <td>MLP Neural Network</td>
+  <td>Supervised, deep learning</td>
+  <td>Learns its own feature combinations end-to-end</td>
 </tr>
 <tr>
   <td><strong>Isolation Forest</strong></td>
@@ -347,6 +367,7 @@ A false positive can take a safety-critical camera offline.&quot;</em></p>
 <ul>
 <li>Overlay the <strong>ROC curve figure</strong> with AUC values</li>
 <li>Best model: <strong>XGBoost</strong> (F1 1.0000); Random Forest ties on AUC</li>
+<li>All 14 models: <strong>thirteen supervised learners reach F1 ≥ 0.9800</strong>; only Isolation Forest falls below (0.3897)</li>
 </ul>
 <blockquote>
 <p><strong>Accuracy = 1.0000 · F1 = 1.0000 · ROC-AUC = 1.0000</strong> <em>(XGBoost)</em></p>
@@ -522,12 +543,17 @@ sensitive to per-device baselining, and a naively configured detector can be
 worse than useless. That's also why our per-device results show it collapsing
 to 0.0015 F1 on two devices while a pooled supervised model stays at 1.0000.&quot;</p>
 </blockquote>
-<p><strong>Q: Why four models instead of two?</strong></p>
+<p><strong>Q: Why fourteen models instead of two?</strong></p>
 <blockquote>
-<p>&quot;The rubric requires two. I used four because Isolation Forest answers a
+<p>&quot;The rubric requires two. I used fourteen because Isolation Forest answers a
 fundamentally different question — it's trained on benign data only and never
 sees an attack, which is the only realistic setting when a new botnet appears.
-Comparing it to supervised models quantifies what's lost without labels.&quot;</p>
+Comparing it to supervised models quantifies what's lost without labels. The
+other thirteen supervised learners are there so that the conclusion isn't
+resting on one implementation: linear, naive Bayes, tree, ensemble,
+instance-based, boosting and neural families all reach F1 ≥ 0.9800 on
+the same pipeline, so the result is a property of the data, not of one
+algorithm.&quot;</p>
 </blockquote>
 <p><strong>Q: Wouldn't this be defeated by an attacker who knows your features?</strong></p>
 <blockquote>

@@ -102,13 +102,17 @@ Three "why" callouts (pick the ones you're asked about most):
 - **Correlation pruning** — 334 feature pairs had |r| > 0.95; kept 36 of 115 to avoid redundant collinear inputs
 - **Class weighting** — 92% of training rows are malicious; accuracy would reward guessing the majority class
 
-### Slide 6 — Four methods, two assumptions (1:00)
+### Slide 6 — Fourteen models, two assumptions (1:00)
 
 | Model | Type | Why it's here |
 |---|---|---|
-| Logistic Regression | Supervised, linear | Interpretable baseline |
-| Random Forest | Supervised, ensemble | Non-linear interactions + importance |
-| XGBoost | Supervised, boosting | Best tabular performance + SHAP |
+| Logistic Regression · Linear SVM · SGD Classifier | Supervised, linear | Interpretable baseline family — coefficients say *which* behaviours push a flow to malicious |
+| Gaussian · Bernoulli Naive Bayes | Supervised, generative | One-pass baselines built on a deliberately wrong independence assumption |
+| Decision Tree | Supervised, single tree | A verdict an analyst can read as threshold rules |
+| Random Forest · Extra Trees | Supervised, ensemble | Non-linear interactions + importance |
+| k-Nearest Neighbors | Supervised, instance-based | No training phase — "is this flow like known traffic?" |
+| AdaBoost · XGBoost · HistGradient Boosting | Supervised, boosting | Best tabular performance + SHAP |
+| MLP Neural Network | Supervised, deep learning | Learns its own feature combinations end-to-end |
 | **Isolation Forest** | **Unsupervised anomaly detection** | **Trained on benign only — never sees an attack** |
 
 > **Key line:** "Isolation Forest is the only model that behaves like a real
@@ -138,6 +142,7 @@ Metrics: Accuracy · Precision · Recall · F1 · ROC-AUC · Confusion Matrix ·
 
 - Overlay the **ROC curve figure** with AUC values
 - Best model: **XGBoost** (F1 1.0000); Random Forest ties on AUC
+- All 14 models: **thirteen supervised learners reach F1 ≥ 0.9800**; only Isolation Forest falls below (0.3897)
 
 > **Accuracy = 1.0000 · F1 = 1.0000 · ROC-AUC = 1.0000** *(XGBoost)*
 >
@@ -243,11 +248,16 @@ Four takeaways:
 > worse than useless. That's also why our per-device results show it collapsing
 > to 0.0015 F1 on two devices while a pooled supervised model stays at 1.0000."
 
-**Q: Why four models instead of two?**
-> "The rubric requires two. I used four because Isolation Forest answers a
+**Q: Why fourteen models instead of two?**
+> The rubric requires two. I used fourteen because Isolation Forest answers a
 > fundamentally different question — it's trained on benign data only and never
 > sees an attack, which is the only realistic setting when a new botnet appears.
-> Comparing it to supervised models quantifies what's lost without labels."
+> Comparing it to supervised models quantifies what's lost without labels. The
+> other thirteen supervised learners are there so that the conclusion isn't
+> resting on one implementation: linear, naive Bayes, tree, ensemble,
+> instance-based, boosting and neural families all reach F1 ≥ 0.9800 on
+> the same pipeline, so the result is a property of the data, not of one
+> algorithm.
 
 **Q: Wouldn't this be defeated by an attacker who knows your features?**
 > "Possibly — that's limitation #4. An attacker who rate-limits and pads jitter
