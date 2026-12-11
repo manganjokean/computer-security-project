@@ -1,0 +1,315 @@
+/* ============================================================
+   Matrix digital-rain theme — Computer Security Project
+   Linked at the very end of <head> on every page, so it wins the
+   cascade over each page's own inline <style> blocks.
+
+   IMPORTANT: this file deliberately sets NO background on <html>.
+   When <html> has no background, the <body> background propagates
+   to the viewport canvas and is painted *below* our z-index:-1
+   <canvas>, so the rain always shows on top of whatever colour the
+   body has — including the colours assistant.js applies.
+   ============================================================ */
+
+/* ---------- shared palette (overrides each page's :root) ------ */
+:root {
+  --ink:    #d7ffe4;
+  --muted:  #93dba9;
+  --line:   #1d5236;
+  --accent: #00ff41;
+  --bg:     #010401;
+  --soft:   #07200f;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* ---------- the rain ---------------------------------------- */
+#matrix-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.62;
+}
+
+/* ============================================================
+   The eight shared pages (index, lab1-3, presentation, videos,
+   xss_detection) — hardcoded light surfaces.
+   ============================================================ */
+.hero {
+  background: linear-gradient(135deg,
+    rgba(1, 26, 13, .94) 0%,
+    rgba(3, 46, 23, .90) 55%,
+    rgba(5, 70, 35, .86) 100%);
+}
+
+.eyebrow { color: #7dff9e; }
+.sub     { color: #c9ffdd; }
+
+.tabs a          { color: #a8ffc4; }
+.tabs a:hover    { color: #eafff1; background: rgba(0, 255, 65, .12); }
+.tabs a.active   { border-bottom-color: #00ff41; }
+
+table  { background: rgba(1, 14, 8, .82); }
+td     { background: #04140c; }
+tr:nth-child(even) td { background: #06170e; }
+
+blockquote { border-left-color: #00ff41; }
+
+.card        { background: rgba(3, 20, 11, .88); }
+.card:hover  { border-color: #00ff41;
+               box-shadow: 0 4px 16px rgba(0, 255, 65, .16); }
+
+/* lab pages */
+.qa .q  { color: #7dff9e; }
+.sample { color: #ffe27a; }
+.out    { border-left-color: #00ff41; }
+
+/* callout used by lab1-3 and assistant-submission.html */
+.note {
+  background: #0a2a16;
+  border-left-color: #00ff41;
+  color: #c9ffdd;
+}
+
+/* video player letterbox stays black */
+.player { background: #000; }
+
+/* ============================================================
+   Global link / code / table helpers — needed by the two
+   standalone pages, harmless elsewhere.
+   ============================================================ */
+a    { color: var(--accent); }
+code { background: var(--soft); }
+
+/* ============================================================
+   course-guide.html  (its <body> carries class="guide")
+   ============================================================ */
+.guide header {
+  background: linear-gradient(135deg, rgba(1, 26, 13, .96) 0%, rgba(5, 70, 35, .92) 100%);
+  color: #fff;
+}
+
+.guide header a { color: #a8ffc4; }
+
+.guide nav a {
+  background: #04160c;
+  border-color: var(--line);
+  color: var(--accent);
+}
+
+.guide section {
+  background: rgba(3, 20, 11, .88);
+  border-color: var(--line);
+}
+
+.guide .notice {
+  background: #0a2a16;
+  border-left-color: #00ff41;
+  color: #c9ffdd;
+}
+
+/* ============================================================
+   assistant.js widget (assets/assistant.css)
+   ============================================================ */
+#security-studio {
+  --panel: #04160c;
+  --ink:   #d7ffe4;
+  --muted: #93dba9;
+  --line:  #1d5236;
+  --soft:  #0a2416;
+}
+
+.studio-label { color: #00ff41; }
+
+#security-studio button {
+  background: #00c853;
+  color: #01140a;
+  border-color: #00c853;
+}
+
+.chat-message[data-role="user"] {
+  background: #0e3a1f;
+  color: #d7ffe4;
+}
+
+#chat-input      { border-color: #1d5236; }
+.event-alert     { color: #ff9a7a; }
+#training-video  { background: #000; }
+
+/* ============================================================
+   notebook.html — Jupyter / Lumino theme variables
+   (all defined in :root inside <head>, so this block wins)
+   ============================================================ */
+:root {
+  --jp-layout-color0: #010401;
+  --jp-layout-color1: #04140c;
+  --jp-layout-color2: #071f12;
+  --jp-layout-color3: #0d3020;
+  --jp-layout-color4: #134025;
+
+  --jp-content-font-color0: #d7ffe4;
+  --jp-content-font-color1: rgba(215, 255, 228, .87);
+  --jp-content-font-color2: rgba(215, 255, 228, .58);
+  --jp-content-font-color3: rgba(215, 255, 228, .40);
+
+  --jp-ui-font-color0: #d7ffe4;
+  --jp-ui-font-color1: rgba(215, 255, 228, .87);
+  --jp-ui-font-color2: rgba(215, 255, 228, .58);
+  --jp-ui-font-color3: rgba(215, 255, 228, .40);
+
+  --jp-border-color0: #1d5236;
+  --jp-border-color1: #1d5236;
+  --jp-border-color2: #17452d;
+  --jp-border-color3: #123724;
+
+  --jp-vega-background: #010401;
+
+  --jp-rendermime-table-row-background: #071f12;
+  --jp-rendermime-table-row-hover-background: #0d3020;
+  --jp-rendermime-error-background: #3d1010;
+
+  --jp-input-background: #071f12;
+  --jp-cell-editor-background: #04140c;
+  --jp-toolbar-background: #010401;
+  --jp-layout-color20: #010401;
+
+  --jp-content-link-color: #00ff41;
+  --jp-cell-inprompt-font-color: #7dff9e;
+  --jp-cell-outprompt-font-color: #ffb27a;
+  --jp-cell-prompt-not-active-font-color: #4a7a5e;
+
+  --jp-brand-color1: #00c853;
+  --jp-brand-color2: #7dff9e;
+  --jp-brand-color3: #b9ffd0;
+
+  /* editor / syntax-highlight colours (the light defaults are unreadable
+     on a near-black background) */
+  --jp-mirror-editor-keyword-color: #7dff9e;
+  --jp-mirror-editor-atom-color: #9fc4ef;
+  --jp-mirror-editor-number-color: #7dff9e;
+  --jp-mirror-editor-def-color: #88c5ff;
+  --jp-mirror-editor-variable-color: #d7ffe4;
+  --jp-mirror-editor-variable-2-color: #9fc4ef;
+  --jp-mirror-editor-variable-3-color: #5fe0a0;
+  --jp-mirror-editor-punctuation-color: #7fd0ff;
+  --jp-mirror-editor-property-color: #7fd0ff;
+  --jp-mirror-editor-operator-color: #ff9ee0;
+  --jp-mirror-editor-comment-color: #7fb3aa;
+  --jp-mirror-editor-string-color: #ff8a80;
+  --jp-mirror-editor-string-2-color: #ff9ee0;
+  --jp-mirror-editor-meta-color: #ff9ee0;
+  --jp-mirror-editor-qualifier-color: #93dba9;
+  --jp-mirror-editor-builtin-color: #7dff9e;
+  --jp-mirror-editor-bracket-color: #c9d6cd;
+  --jp-mirror-editor-tag-color: #7dff9e;
+  --jp-mirror-editor-attribute-color: #9fc4ef;
+  --jp-mirror-editor-header-color: #88c5ff;
+  --jp-mirror-editor-quote-color: #7dff9e;
+  --jp-mirror-editor-link-color: #9fc4ef;
+  --jp-mirror-editor-error-color: #ff6b6b;
+  --jp-mirror-editor-hr-color: #93dba9;
+}
+
+/* nbconvert hardcodes a few light surfaces */
+.jp-Cell-Placeholder-wrapper {
+  background: #04140c;
+  border-color: #1d5236;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+}
+
+.jp-Cell-Placeholder-wrapper-body div {
+  background: #0a2416;
+  background-image: -webkit-linear-gradient(
+    left, #0a2416 0%, #0f3320 20%, #0a2416 40%, #0a2416 100%);
+}
+
+td.linenos .special,
+span.linenos.special {
+  color: #d7ffe4;
+  background-color: #1f3a1f;
+}
+
+/* ============================================================
+   Fallback: if assistant.js paints the body a LIGHT colour
+   (blue / green / white) flip the text back to dark so the page
+   stays readable while the rain keeps running underneath.
+   ============================================================ */
+html.matrix-light {
+  --ink:    #16202c;
+  --muted:  #5b6b7c;
+  --line:   #d8e3ed;
+  --accent: #0b6bcb;
+  --bg:     #ffffff;
+  --soft:   #eef4fa;
+  color-scheme: light;
+}
+
+html.matrix-light #matrix-canvas { opacity: 0.16; }
+
+html.matrix-light .hero {
+  background: linear-gradient(135deg, #0b2545 0%, #134074 55%, #1d5c9e 100%);
+}
+
+html.matrix-light .eyebrow { color: #9fc4ef; }
+html.matrix-light .sub     { color: #d6e6f8; }
+
+html.matrix-light .tabs a        { color: #cfe1f7; }
+html.matrix-light .tabs a:hover  { color: #fff; background: rgba(255, 255, 255, .08); }
+html.matrix-light .tabs a.active { border-bottom-color: #7fb6f0; }
+
+html.matrix-light table  { background: #fff; }
+html.matrix-light td     { background: #fff; }
+html.matrix-light tr:nth-child(even) td { background: #fbfdff; }
+
+html.matrix-light blockquote { border-left-color: #b9d4f2; }
+
+html.matrix-light .card       { background: #fff; }
+html.matrix-light .card:hover { border-color: #9ec6ee;
+  box-shadow: 0 4px 14px rgba(11, 107, 203, .10); }
+
+html.matrix-light .qa .q  { color: #0b2545; }
+html.matrix-light .sample { color: #8a6d1a; }
+html.matrix-light .out    { border-left-color: #9ec6ee; }
+
+html.matrix-light .note {
+  background: #fffdf3;
+  border-left-color: #e6b800;
+  color: #5b4a12;
+}
+
+html.matrix-light .guide header { background: #0b2545; }
+html.matrix-light .guide header a { color: #a6d4ff; }
+html.matrix-light .guide nav a { background: #fff; border-color: #d8e3ed; }
+html.matrix-light .guide section { background: #fff; border-color: #d8e3ed; }
+html.matrix-light .guide .notice { background: #e7f0fa; border-left-color: #0b6bcb; color: #16202c; }
+
+html.matrix-light #security-studio {
+  --panel: #fff;
+  --ink:   #16202c;
+  --muted: #52677b;
+  --line:  #d8e3ed;
+  --soft:  #f2f7fc;
+}
+
+html.matrix-light .studio-label { color: #0b6bcb; }
+
+html.matrix-light #security-studio button {
+  background: #0b6bcb;
+  color: #fff;
+  border-color: #0b6bcb;
+}
+
+html.matrix-light .chat-message[data-role="user"] {
+  background: #dcecff;
+  color: #123657;
+}
+
+html.matrix-light #chat-input  { border-color: #7e97ae; }
+html.matrix-light .event-alert { color: #ae3a12; }
