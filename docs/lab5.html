@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Lab 5 covers password verification, salted storage and the limits of password recovery evidence.">
+<title>Lab 5 Password Cracking</title>
+<style>
+  :root { --ink:#16202c; --muted:#5b6b7c; --line:#e3e9f0; --accent:#0b6bcb; --bg:#fff; --soft:#f6f9fc; }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); background:var(--bg);
+         font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .hero { background:linear-gradient(135deg,#0b2545 0%,#134074 55%,#1d5c9e 100%); color:#fff; padding:44px 0 0; }
+  .wrap { max-width:900px; margin:0 auto; padding:0 22px; }
+  .eyebrow { margin:0; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:#9fc4ef; }
+  h1 { margin:.25em 0 .1em; font-size:clamp(28px,4.4vw,42px); line-height:1.15; }
+  .sub { margin:0 0 26px; color:#d6e6f8; font-size:18px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:4px; margin:0; }
+  .tabs a { color:#cfe1f7; text-decoration:none; padding:11px 15px; font-size:15px;
+             border-bottom:3px solid transparent; }
+  .tabs a:hover { color:#fff; background:rgba(255,255,255,.08); }
+  .tabs a.active { color:#fff; border-bottom-color:#7fb6f0; font-weight:600; }
+  main { padding:34px 0 60px; }
+  h2 { margin-top:1.7em; padding-bottom:.25em; border-bottom:2px solid var(--line); font-size:26px; }
+  h3 { margin-top:1.5em; font-size:20px; }
+  h4 { margin-top:1.4em; font-size:17px; }
+  a { color:var(--accent); }
+  code { background:var(--soft); border:1px solid var(--line); border-radius:4px;
+          padding:.1em .35em; font-size:.9em; }
+  pre { background:var(--soft); border:1px solid var(--line); border-radius:8px; padding:14px 16px;
+         overflow-x:auto; }
+  pre code { background:none; border:0; padding:0; font-size:13.5px; line-height:1.5; }
+  table { border-collapse:collapse; width:100%; margin:1.1em 0; font-size:15.5px; display:block;
+           overflow-x:auto; }
+  th,td { border:1px solid var(--line); padding:8px 11px; text-align:left; }
+  th { background:var(--soft); }
+  tr:nth-child(even) td { background:#fbfdff; }
+  blockquote { margin:1em 0; padding:.15em 1.1em; border-left:4px solid #b9d4f2; color:var(--muted);
+                background:var(--soft); }
+  hr { border:0; border-top:1px solid var(--line); margin:2.2em 0; }
+  footer { border-top:1px solid var(--line); padding:22px 0 40px; color:var(--muted); font-size:14px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:1.2em 0 1.6em; }
+  .card { display:block; border:1px solid var(--line); border-radius:10px; padding:15px 16px;
+           text-decoration:none; color:var(--ink); background:#fff; }
+  .card:hover { border-color:#9ec6ee; box-shadow:0 4px 14px rgba(11,107,203,.10); }
+  .card b { color:var(--accent); display:block; margin-bottom:3px; }
+  .card span { color:var(--muted); font-size:14.5px; line-height:1.45; }
+  .qa { margin:1.1em 0 1.4em; }
+  .qa .q { font-weight:600; color:#0b2545; }
+  .qa .q::before { content:"Q: "; color:var(--accent); font-weight:700; }
+  .qa .a { margin:.3em 0 0; }
+  .qa .a::before { content:"A: "; font-weight:700; color:var(--muted); }
+  .sample { color:#8a6d1a; font-size:12.5px; font-weight:600; letter-spacing:.06em;
+            text-transform:uppercase; margin:0 0 .35em; }
+  .out { border-left:4px solid #9ec6ee; }
+  .meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px 22px;
+          background:var(--soft); border:1px solid var(--line); border-radius:10px;
+          padding:14px 18px; margin:1.4em 0 0; font-size:15.5px; }
+  .meta div span { display:block; color:var(--muted); font-size:12.5px; letter-spacing:.08em;
+                   text-transform:uppercase; }
+  .note { border-left:4px solid #e6b800; background:#fffdf3; color:#5b4a12;
+          padding:.6em 1.1em; margin:1.4em 0; font-size:15.5px; }
+  ol li, ul li { margin:.35em 0; }
+  .step { margin:1.5em 0 .3em; font-weight:600; }
+.flows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:16px}
+.flow{padding:16px;border:1px solid var(--line);border-radius:10px}
+.flow h3{margin:0 0 10px}.flow div{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.flow b{flex:1;text-align:center;color:var(--accent);border-bottom:1px solid #9ec6ee;padding:6px 0}
+.flow p{margin-bottom:0;font-size:15px}main{overflow-wrap:anywhere}
+</style>
+<link rel="stylesheet" href="assets/matrix-bg.css">
+<script src="assets/matrix-bg.js" defer></script>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<p class="eyebrow">Computer Security Project &middot; TECH3498</p>
+<h1>Lab 5: Password Cracking</h1>
+<p class="sub">Authentication &middot; Password storage &middot; Evidence and limitations</p>
+<nav class="tabs">
+  <a href="index.html#security-studio">Security assistant</a>
+  <a href="index.html">Overview</a>
+  <a href="notebook.html">Notebook &amp; results</a>
+  <a href="presentation.html">Presentation</a>
+  <a href="xss_detection.html">XSS detection</a>
+  <a href="lab1.html">Lab 1</a>
+  <a href="lab2.html">Lab 2</a>
+  <a href="lab3.html">Lab 3</a>
+  <a href="lab4.html">Lab 4</a>
+  <a href="lab5.html" class="active" aria-current="page">Lab 5</a>
+  <a href="videos.html">Videos</a>
+  <a href="https://github.com/manganjokean/computer-security-project/blob/main/report/report.tex">Report (LaTeX)</a>
+  <a href="https://github.com/manganjokean/computer-security-project/releases/tag/nbaiot-data">Dataset</a>
+  <a href="https://github.com/manganjokean/computer-security-project">GitHub</a>
+</nav>
+</div></header>
+
+
+<main class="wrap">
+<p class="note"><strong>Partial report · December 17, 2026</strong><br>The password storage demonstration below used temporary random data. The assigned John the Ripper exercises and local account test were not performed.</p>
+<h2>5.1 &nbsp; What does a login verify?</h2>
+<p>A user ID tells the system which account to look up. The password supplies evidence that the person knows the account secret. Together they supply one authentication factor because the ID is simply a label.</p>
+<p>A password verifier stores a salt, the hashing settings and the resulting value. At sign-in, the system applies the same settings and salt to the submitted password and compares the result with the stored value. It can check a password without storing a readable copy.</p>
+<h3>Do identical passwords produce identical records?</h3>
+<p>A local demonstration used Python’s <code>hashlib.scrypt</code> with a randomly generated test secret and two independent 16-byte salts. The hashing settings stayed fixed across all three comparisons. No account data entered the test.</p>
+<table><thead><tr><th scope="col">Compared with the original record</th><th scope="col">Observed result</th><th scope="col">Interpretation</th></tr></thead>
+<tbody><tr><td>Same secret, same salt</td><td>Match</td><td>Verification is repeatable.</td></tr>
+<tr><td>Same secret, new salt</td><td>Different</td><td>Separate records can hide the fact that two people chose the same password.</td></tr>
+<tr><td>Different secret, original salt</td><td>Different</td><td>The changed input failed verification.</td></tr></tbody></table>
+<p>All three checks passed. The demonstration shows why the service must retain the salt. It says nothing about how long a person’s password would resist guessing. See <a href="https://docs.python.org/3/library/hashlib.html#hashlib.scrypt">Python’s scrypt documentation</a>.</p>
+<h2>5.2 &nbsp; Comparing the assigned exercises</h2>
+<p>John the Ripper is a password auditing tool. The worksheet compares legacy DES and MD5 password files and asks how the results change when a dictionary and rules are involved. The file names identify the assigned examples. They provide no evidence about account counts or the success of a run.</p>
+<table><thead><tr><th scope="col">Approach</th><th scope="col">Underlying assumption</th><th scope="col">Defensive implication</th></tr></thead>
+<tbody><tr><td>Dictionary</td><td>People often choose familiar words and common passwords.</td><td>Screen new passwords against known compromised values.</td></tr>
+<tr><td>Hybrid</td><td>People may make predictable changes to familiar words.</td><td>Mandatory character substitutions give limited assurance.</td></tr>
+<tr><td>Exhaustive search</td><td>A defined set of possible inputs is finite.</td><td>Long, randomly generated passwords increase the number of possibilities.</td></tr></tbody></table>
+<h3>What would count as evidence?</h3>
+<table><thead><tr><th scope="col">Worksheet item</th><th scope="col">Evidence status</th></tr></thead><tbody>
+<tr><td>Installation directory and input files</td><td>No directory listing was provided. The installed location and file counts are unverified.</td></tr>
+<tr><td>Files created during a run</td><td>No before-and-after listings were available to identify new files.</td></tr>
+<tr><td>DES file, MD5 file and MD5 dictionary exercise</td><td>Recovery counts and elapsed times are unmeasured for all three cases. Account identifiers, hashes and passwords are excluded from this public page.</td></tr>
+<tr><td>Local computer</td><td>No local account test was performed. Compatibility and recovery time remain unknown.</td></tr>
+</tbody></table>
+<p><strong>Interpretation.</strong> An unmeasured count cannot be recorded as zero. Even a documented run that ended at the worksheet’s 30-minute limit would establish only what happened during that interval. Comparing two sets of different passwords would also make it difficult to attribute a timing difference to the storage format alone.</p>
+<h2>5.3 &nbsp; Protecting accounts</h2>
+<p>Rate limits slow repeated requests to a login service. If stored verifiers are exposed, the service can no longer enforce those limits on comparisons made elsewhere. Unique salts and a deliberately costly password hashing function provide a separate layer of protection. <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP’s Password Storage Cheat Sheet</a> recommends Argon2id for new systems.</p>
+<p>For users, a password manager makes it practical to use a different random password for each account. A second factor such as a hardware security key adds protection if a password is disclosed. <a href="https://pages.nist.gov/800-63-4/sp800-63b.html">NIST’s authentication guidance</a> covers password screening, rate limits and authenticator choices.</p>
+<h3>Lab limitations</h3>
+<p>The available material contained the worksheet without execution logs. The isolated storage test answered a narrower question while keeping antivirus enabled and leaving system accounts unchanged. No passwords or test secrets were saved to the website.</p>
+</main></body></html>
