@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Lab 4 compares ARP and TCP packet patterns and reviews Windows Server vulnerability records.">
+<title>Lab 4 Port Scanning and System Vulnerability</title>
+<style>
+  :root { --ink:#16202c; --muted:#5b6b7c; --line:#e3e9f0; --accent:#0b6bcb; --bg:#fff; --soft:#f6f9fc; }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); background:var(--bg);
+         font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .hero { background:linear-gradient(135deg,#0b2545 0%,#134074 55%,#1d5c9e 100%); color:#fff; padding:44px 0 0; }
+  .wrap { max-width:900px; margin:0 auto; padding:0 22px; }
+  .eyebrow { margin:0; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:#9fc4ef; }
+  h1 { margin:.25em 0 .1em; font-size:clamp(28px,4.4vw,42px); line-height:1.15; }
+  .sub { margin:0 0 26px; color:#d6e6f8; font-size:18px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:4px; margin:0; }
+  .tabs a { color:#cfe1f7; text-decoration:none; padding:11px 15px; font-size:15px;
+             border-bottom:3px solid transparent; }
+  .tabs a:hover { color:#fff; background:rgba(255,255,255,.08); }
+  .tabs a.active { color:#fff; border-bottom-color:#7fb6f0; font-weight:600; }
+  main { padding:34px 0 60px; }
+  h2 { margin-top:1.7em; padding-bottom:.25em; border-bottom:2px solid var(--line); font-size:26px; }
+  h3 { margin-top:1.5em; font-size:20px; }
+  h4 { margin-top:1.4em; font-size:17px; }
+  a { color:var(--accent); }
+  code { background:var(--soft); border:1px solid var(--line); border-radius:4px;
+          padding:.1em .35em; font-size:.9em; }
+  pre { background:var(--soft); border:1px solid var(--line); border-radius:8px; padding:14px 16px;
+         overflow-x:auto; }
+  pre code { background:none; border:0; padding:0; font-size:13.5px; line-height:1.5; }
+  table { border-collapse:collapse; width:100%; margin:1.1em 0; font-size:15.5px; display:block;
+           overflow-x:auto; }
+  th,td { border:1px solid var(--line); padding:8px 11px; text-align:left; }
+  th { background:var(--soft); }
+  tr:nth-child(even) td { background:#fbfdff; }
+  blockquote { margin:1em 0; padding:.15em 1.1em; border-left:4px solid #b9d4f2; color:var(--muted);
+                background:var(--soft); }
+  hr { border:0; border-top:1px solid var(--line); margin:2.2em 0; }
+  footer { border-top:1px solid var(--line); padding:22px 0 40px; color:var(--muted); font-size:14px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:1.2em 0 1.6em; }
+  .card { display:block; border:1px solid var(--line); border-radius:10px; padding:15px 16px;
+           text-decoration:none; color:var(--ink); background:#fff; }
+  .card:hover { border-color:#9ec6ee; box-shadow:0 4px 14px rgba(11,107,203,.10); }
+  .card b { color:var(--accent); display:block; margin-bottom:3px; }
+  .card span { color:var(--muted); font-size:14.5px; line-height:1.45; }
+  .qa { margin:1.1em 0 1.4em; }
+  .qa .q { font-weight:600; color:#0b2545; }
+  .qa .q::before { content:"Q: "; color:var(--accent); font-weight:700; }
+  .qa .a { margin:.3em 0 0; }
+  .qa .a::before { content:"A: "; font-weight:700; color:var(--muted); }
+  .sample { color:#8a6d1a; font-size:12.5px; font-weight:600; letter-spacing:.06em;
+            text-transform:uppercase; margin:0 0 .35em; }
+  .out { border-left:4px solid #9ec6ee; }
+  .meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px 22px;
+          background:var(--soft); border:1px solid var(--line); border-radius:10px;
+          padding:14px 18px; margin:1.4em 0 0; font-size:15.5px; }
+  .meta div span { display:block; color:var(--muted); font-size:12.5px; letter-spacing:.08em;
+                   text-transform:uppercase; }
+  .note { border-left:4px solid #e6b800; background:#fffdf3; color:#5b4a12;
+          padding:.6em 1.1em; margin:1.4em 0; font-size:15.5px; }
+  ol li, ul li { margin:.35em 0; }
+  .step { margin:1.5em 0 .3em; font-weight:600; }
+.flows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:16px}
+.flow{padding:16px;border:1px solid var(--line);border-radius:10px}
+.flow h3{margin:0 0 10px}.flow div{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.flow b{flex:1;text-align:center;color:var(--accent);border-bottom:1px solid #9ec6ee;padding:6px 0}
+.flow p{margin-bottom:0;font-size:15px}main{overflow-wrap:anywhere}
+</style>
+<link rel="stylesheet" href="assets/matrix-bg.css">
+<script src="assets/matrix-bg.js" defer></script>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<p class="eyebrow">Computer Security Project &middot; TECH3498</p>
+<h1>Lab 4: Port Scanning and System Vulnerability</h1>
+<p class="sub">Packet analysis &middot; Windows Server &middot; Security assessment</p>
+<nav class="tabs">
+  <a href="index.html#security-studio">Security assistant</a>
+  <a href="index.html">Overview</a>
+  <a href="notebook.html">Notebook &amp; results</a>
+  <a href="presentation.html">Presentation</a>
+  <a href="xss_detection.html">XSS detection</a>
+  <a href="lab1.html">Lab 1</a>
+  <a href="lab2.html">Lab 2</a>
+  <a href="lab3.html">Lab 3</a>
+  <a href="lab4.html" class="active" aria-current="page">Lab 4</a>
+  <a href="videos.html">Videos</a>
+  <a href="https://github.com/manganjokean/computer-security-project/blob/main/report/report.tex">Report (LaTeX)</a>
+  <a href="https://github.com/manganjokean/computer-security-project/releases/tag/nbaiot-data">Dataset</a>
+  <a href="https://github.com/manganjokean/computer-security-project">GitHub</a>
+</nav>
+</div></header>
+
+<main class="wrap">
+<p class="note"><strong>Partial report · December 17, 2026</strong><br>The diagrams are teaching examples. No network capture, endpoint audit or scanner report was available for this lab.</p>
+<h2>4.1 &nbsp; Reading network traffic</h2>
+<p>A device can answer an address request while refusing a connection. A service can accept a connection while running a fully patched version. These observations answer three separate questions about reachability, available services and security.</p>
+<h3>Why do ARP requests appear in bursts?</h3>
+<p>On an Ethernet network, a sender needs a hardware address to deliver a frame locally. When the mapping is missing from its cache, it broadcasts an ARP request asking who owns a particular IPv4 address. Several unresolved addresses can produce closely spaced requests.</p>
+<p>In an illustrative sequence, the sender’s MAC and IPv4 addresses stay the same, the Ethernet destination stays <code>ff:ff:ff:ff:ff:ff</code>, and the requested IPv4 address changes. The broadcast address belongs to the Ethernet frame. It is distinct from the IPv4 address being requested. Timing alone cannot identify the sender’s purpose. See <a href="https://www.rfc-editor.org/rfc/rfc826">RFC 826</a>.</p>
+<h3>How do the two TCP exchanges differ?</h3>
+<p class="sample">Illustration only · no captured packets</p>
+<div class="flows">
+<section class="flow"><h3>Completed connection</h3>
+<div>Client<b>SYN →</b>Server</div><div>Client<b>← SYN, ACK</b>Server</div><div>Client<b>ACK →</b>Server</div><div>Client<b>RST →</b>Server</div>
+<p>The third packet completes the handshake. A later reset ends this example connection.</p></section>
+<section class="flow"><h3>Incomplete connection</h3>
+<div>Client<b>SYN →</b>Server</div><div>Client<b>← SYN, ACK</b>Server</div><div>Client<b>RST →</b>Server</div>
+<p>The client resets the exchange before the final acknowledgment. The server has already indicated that it accepts connections.</p></section>
+</div>
+<p>For a closed port, the server typically returns a reset in response to the initial SYN. Silence is ambiguous because filtering or packet loss can also prevent a reply. The direction and position of a reset matter. <a href="https://www.rfc-editor.org/rfc/rfc9293">TCP specification</a></p>
+<h3>What can the capture establish?</h3>
+<p>The two examples differ by one packet. Actual totals and elapsed times depend on retries, unrelated traffic and the observation interval. A port number alone cannot establish the application or its version. A TCP connection on port 80 would need application evidence to confirm HTTP.</p>
+<p>The worksheet mixes a discovery example with an intensive profile and assumes all ports were examined. <a href="https://nmap.org/book/port-scanning.html">Nmap’s documentation</a> describes a default selection of 1,000 common ports per protocol. The recorded scope matters when comparing results.</p>
+<table><thead><tr><th scope="col">Evidence</th><th scope="col">What remains unverified</th></tr></thead><tbody>
+<tr><td>Addressing and discovery</td><td>Local and gateway addresses, responding hosts, host count, duration and ARP timing. Private addresses are omitted from the public page.</td></tr>
+<tr><td>TCP comparison</td><td>Open ports and services, elapsed times, captured packet counts and whether port 80 responded in either run.</td></tr>
+<tr><td>Operating system</td><td>No fingerprint report was supplied. An OS estimate would need confirmation against the device inventory.</td></tr></tbody></table>
+<h2>4.2 &nbsp; Windows Server vulnerability research</h2>
+<h3>Windows Server 2019</h3>
+<p>One documented example is <a href="https://support.microsoft.com/en-us/servicing/os/windows-server/2020/10/how-to-manage-the-changes-in-netlogon-secure-channel-connections-associated-with-cve-2020-1472">CVE-2020-1472, a Netlogon elevation-of-privilege flaw</a>. It could let an attacker gain elevated privileges on a vulnerable domain controller. Microsoft addressed the issue by enforcing secure RPC for Netlogon connections.</p>
+<h3>Windows Server 2022 · CVE-2022-30216</h3>
+<p>The <a href="https://www.cve.org/CVERecord?id=CVE-2022-30216">CVE record</a> lists Windows Server 2022 among the affected products. Microsoft published the <a href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2022-30216">Windows Server Service tampering advisory</a> on July 12, 2022. Tampering means unauthorized modification of data. The record alone cannot establish whether a particular computer is affected.</p>
+<div class="meta"><div><span>CVSS v3.1 base</span><strong>8.8 / 10 · High</strong></div><div><span>Impact</span><strong>5.9</strong></div><div><span>Exploitability</span><strong>2.8</strong></div></div>
+<p>The published vector describes network access, low complexity, low privileges and no required user interaction. It rates potential effects on confidentiality, integrity and availability as high. CVSS rounds the base score up after combining the unrounded components, so the two displayed subscores need not add to 8.8. <a href="https://nvd.nist.gov/vuln/detail/CVE-2022-30216">NVD record</a> · <a href="https://opencve.alliance.unm.edu/cve/CVE-2022-30216">Score breakdown</a></p>
+<h3>Database checks and limitations</h3>
+<p>The first five results in the available web search for <em>windows 2019 server vulnerabilities</em> came from windowscentral.com, techradar.com, windowscentral.com, tomsguide.com and vulnerability.circl.lu, in that order. The search did not provide a Google hit count or a verified Google ranking.</p>
+<ul><li><a href="https://www.cvedetails.com/">CVE Details</a> blocked access to the live vendor tables. The top five by vulnerability count, vulnerabilities per product and weighted average remain unverified. A vendor with many products can lead in total reports while having fewer reports per product.</li>
+<li>The <a href="https://www.cve.org/">CVE search</a> did not return a verifiable total for the exact phrase <em>Microsoft Windows 2022 Server</em>. A keyword count can differ from a product list because advisories use different product names.</li>
+<li>The <a href="https://www.rapid7.com/db/?q=CVE-2022-30216">Rapid7 database</a> did not yield a verifiable module record or module severity. A vulnerability advisory does not prove that a matching module exists. The 8.8 score above belongs to the CVE.</li></ul>
+<h3>Endpoint assessment</h3>
+<p><a href="https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/windows-security-configuration-framework/security-compliance-toolkit-10">Microsoft Policy Analyzer</a> compares policy settings with a baseline. A difference may reflect an intentional exception, so it needs review against the system’s role. No policy comparison was available.</p>
+<p><a href="https://docs.tenable.com/nessus/Content/AboutNessusPlugins.htm">Tenable Nessus</a> uses plugins to evaluate known conditions. A useful report ties each finding to evidence, an affected product, severity and a recommended fix. No Nessus report was supplied, so the endpoint’s vulnerability status remains unknown.</p>
+</main></body></html>
